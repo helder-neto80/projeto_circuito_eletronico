@@ -1,0 +1,43 @@
+// Definição dos pinos
+const int pinoSensor = A0;
+const int pinoMotor = 9;
+const int pinoLED = 13;
+const int pinoBuzina = 8;
+
+void setup() {
+  pinMode(pinoMotor, OUTPUT);
+  pinMode(pinoLED, OUTPUT);
+  pinMode(pinoBuzina, OUTPUT);
+  Serial.begin(9600); // Para monitorar a temperatura no Serial Monitor
+}
+
+void loop() {
+  // Leitura do sensor (valor entre 0 e 1023)
+  int leitura = analogRead(pinoSensor);
+  
+  // Conversão para Volts e depois para Celsius (Padrão TMP36)
+  float voltagem = leitura * (5.0 / 1024.0);
+  float temperaturaC = (voltagem - 0.5) * 100.0;
+
+  Serial.print("Temperatura: ");
+  Serial.println(temperaturaC);
+
+  // Lógica de controle
+  if (temperaturaC >= 30.0 && temperaturaC <= 50.0) {
+    digitalWrite(pinoMotor, HIGH); // Liga ventilador
+    digitalWrite(pinoLED, LOW);
+    noTone(pinoBuzina);
+  } 
+  else if (temperaturaC > 50.0) {
+    digitalWrite(pinoMotor, HIGH); // Mantém ventilador
+    digitalWrite(pinoLED, HIGH);  // Alerta visual
+    tone(pinoBuzina, 1000);       // Alerta sonoro (1kHz)
+  } 
+  else {
+    digitalWrite(pinoMotor, LOW);  // Desliga tudo abaixo de 30°C
+    digitalWrite(pinoLED, LOW);
+    noTone(pinoBuzina);
+  }
+
+  delay(500); // Estabilidade da leitura
+}
